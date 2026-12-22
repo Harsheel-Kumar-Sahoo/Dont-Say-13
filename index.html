@@ -223,11 +223,129 @@
         }
 
         .cell.star:before {
-            content: "★";
+            content: "";
             position: absolute;
-            bottom: -4px;
-            color: #d49a00;
-            font-size: 1.2rem
+            bottom: 2px;
+            width: 18px;
+            height: 18px;
+            background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23F2C94C' stroke='%231F3F52' stroke-width='1.5' d='M12 2l3 6.5 7 .8-5.2 4.8 1.4 7-6.2-3.6-6.2 3.6 1.4-7L2 9.3l7-.8z'/%3E%3C/svg%3E")
+        }
+
+        .ic {
+            width: 1.2em;
+            height: 1.2em;
+            vertical-align: -.22em;
+            margin-right: 6px;
+            fill: none;
+            stroke: currentColor;
+            stroke-width: 2.2;
+            stroke-linecap: round;
+            stroke-linejoin: round
+        }
+
+        .cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 16px;
+            margin-top: 24px
+        }
+
+        .card {
+            display: block;
+            background: var(--cream);
+            border: 3px solid var(--navy);
+            border-radius: 18px;
+            box-shadow: 0 5px 0 var(--navy);
+            padding: 18px;
+            color: inherit;
+            text-decoration: none;
+            text-align: center
+        }
+
+        .card .ic {
+            width: 52px;
+            height: 52px;
+            margin: 0;
+            color: var(--teal-d)
+        }
+
+        .card b {
+            display: block;
+            font: 2rem var(--disp);
+            font-weight: 400
+        }
+
+        dialog {
+            border: 3px solid var(--navy);
+            border-radius: 18px;
+            background: var(--cream);
+            color: var(--navy);
+            text-align: center;
+            max-width: min(92vw, 420px)
+        }
+
+        dialog::backdrop {
+            background: #1F3F52aa
+        }
+
+        .stones {
+            background: var(--cream);
+            border: 3px solid var(--navy);
+            border-radius: 24px;
+            padding: 12px
+        }
+
+        .stones .path {
+            grid-template-columns: repeat(7, minmax(0, 1fr));
+            gap: 14px 5px
+        }
+
+        .stones .cell {
+            height: auto;
+            aspect-ratio: 1;
+            border-radius: 50%
+        }
+
+        .arena {
+            background: var(--navy);
+            color: #fff;
+            border-radius: 8px;
+            padding: 16px;
+            border-bottom: 10px solid var(--teal)
+        }
+
+        .arena .cell {
+            border-color: var(--teal);
+            border-radius: 4px;
+            height: 54px
+        }
+
+        .arena .btn {
+            box-shadow: 0 4px 0 var(--teal)
+        }
+
+        .arena .btn.on {
+            background: var(--teal)
+        }
+
+        meter {
+            width: 100%;
+            height: 22px
+        }
+
+        .build {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 12px;
+            background: var(--panel);
+            border: 3px dashed var(--teal-d);
+            border-radius: 14px;
+            padding: 16px
+        }
+
+        input[type=range] {
+            width: 100%;
+            padding: 0
         }
 
         @keyframes hop {
@@ -279,13 +397,16 @@
 </head>
 
 <body>
-    <header><a class="brand" href="#how">Don’t Say 13<small>by CCL · IIT Gandhinagar</small></a>
+    <header><a class="brand" href="#home">Don’t Say 13<small>by CCL · IIT Gandhinagar</small></a>
         <nav id="nav"></nav>
     </header>
     <main id="main"></main>
     <footer>Centre for Creative Learning, IIT Gandhinagar · Grade 3 · CT &amp; AI Unplugged · Chapter 8</footer>
     <script>
         const $ = s => document.querySelector(s);
+        const P = { home: 'M3 11l9-8 9 8v10H3z', learn: 'M4 5a2 2 0 012-2h13v16H6a2 2 0 00-2 2zM4 19V5', missions: 'M5 22V3h13l-3 5 3 5H5', challenge: 'M7 3h10v6a5 5 0 01-10 0zM7 5H3c0 4 2 5 4 5M17 5h4c0 4-2 5-4 5M12 14v6M8 21h8', try: 'M7 4l13 8-13 8z', get: 'M12 3v12M7 11l5 5 5-5M4 21h16', lock: 'M6 11h12v10H6zM8 11V7a4 4 0 018 0v4', star: 'M12 3l3 6 6 1-4.500 4 1 7-5.500-3-5.500 3 1-7L3 10l6-1z', arrow: 'M4 12h16M14 6l6 6-6 6' };
+        const ic = k => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="${P[k]}"/></svg>`;
+        function whoStarts(done) { const d = el('dialog', '<h2>Who starts first?</h2>'); d.append(btn('I start', () => { d.close(); done(0) }, 'on'), btn('Computer starts', () => { d.close(); done(1) })); d.onclose = () => d.remove(); document.body.append(d); d.showModal() }
         const el = (tag, html = '', cls = '') => { const e = document.createElement(tag); e.innerHTML = html; e.className = cls; return e };
         const btn = (text, fn, cls = '') => { const b = el('button', text, 'btn ' + cls); b.onclick = fn; return b };
         const store = { get(k) { try { return JSON.parse(localStorage.getItem(k)) } catch (e) { return null } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)) } catch (e) { } } };
@@ -299,32 +420,34 @@
         }
         /* one game engine, used everywhere */
         function game(o = {}) {
-            const n = o.n || 13, m = o.m || 2, box = el('div'); let mode = o.mode || 'pc', smart = false, first = 0, pos, turn, been, run = 0;
+            const n = o.n || 13, m = o.m || 2, box = el('div'); let mode = o.mode || 'pc', smart = false, first = 0, pos, turn, been, run = 0, live = false;
             const name = p => mode == 'pc' ? ['You', 'Computer'][p] : 'Player ' + (p + 1);
             const opts = el('div'), say = el('p'), board = el('div'), moves = el('div'); say.setAttribute('aria-live', 'polite'); say.style.fontWeight = 700;
             function settings() {
                 opts.innerHTML = '';
-                opts.append(btn('Player vs player', () => { mode = 'pvp'; reset() }, mode == 'pvp' ? 'on' : ''), btn('Player vs computer', () => { mode = 'pc'; reset() }, mode == 'pc' ? 'on' : ''));
-                if (mode == 'pc') opts.append(btn('Computer: ' + (smart ? 'clever' : 'easy'), () => { smart = !smart; reset() }), btn(first ? 'Computer starts' : 'You start', () => { first ^= 1; reset() }))
+                opts.append(btn('Player vs player', () => { mode = 'pvp'; reset(true) }, mode == 'pvp' ? 'on' : ''), btn('Player vs computer', () => { mode = 'pc'; ask1() }, mode == 'pc' ? 'on' : ''));
+                if (mode == 'pc') opts.append(btn('Computer: ' + (smart ? 'clever' : 'easy'), () => { smart = !smart; reset(false) }))
             }
-            function reset() { run++; pos = 0; turn = mode == 'pc' ? first : 0; been = [0]; settings(); draw() }
+            function ask1() { reset(false); whoStarts(f => { first = f; reset(true) }) }
+            function reset(go) { run++; live = go; pos = 0; turn = mode == 'pc' ? first : 0; been = [0]; settings(); draw() }
             function move(k) {
                 pos += k; been.push(pos);
                 if (pos == n) { draw(); const w = 1 - turn; say.textContent = name(turn) + ' had to land on ' + n + '. ' + (name(w) == 'You' ? 'You win!' : name(w) + ' wins!'); o.end && o.end(name(w), been[been.length - 2]); return }
                 turn = 1 - turn; draw()
             }
             function draw() {
-                const over = pos == n, pc = mode == 'pc' && turn == 1, can = []; for (let k = 1; k <= m && pos + k <= n; k++)can.push(pos + k);
-                board.innerHTML = ''; board.append(path(n, pos, { been, can: over ? [] : can, stars: o.stars, pick: (i) => { if (!pc && !over && can.includes(i)) move(i - pos) } }));
+                const over = pos == n, pc = live && mode == 'pc' && turn == 1, can = []; for (let k = 1; k <= m && pos + k <= n; k++)can.push(pos + k);
+                board.innerHTML = ''; if (o.skin == 'arena') { const g = el('meter'); g.max = n; g.value = pos; g.setAttribute('aria-label', 'Progress'); board.append(el('b', (n - pos) + ' steps to ' + n), g) } board.append(path(n, pos, { been, can: over ? [] : can, stars: o.stars, pick: (i) => { if (live && !pc && !over && can.includes(i)) move(i - pos) } })); if (o.skin == 'stones') [...board.lastChild.children].forEach((c, i) => { c.style.gridRow = i < 7 ? 1 : 2; c.style.gridColumn = i < 7 ? i + 1 : 14 - i });
                 moves.innerHTML = '';
+                if (!live) { say.textContent = 'Press Start game to play.'; moves.append(btn('Start game', ask1, 'on')); return }
                 if (!over) {
                     say.textContent = name(turn) + (name(turn) == 'You' ? 'r turn. ' : '’s turn. ') + 'The counter is on ' + pos + '.';
                     for (let k = 1; k <= m; k++) { const b = btn('Move ' + k, () => move(k)); b.disabled = pc || pos + k > n; moves.append(b) }
                     if (pc) { const r = run; setTimeout(() => { if (r != run || !box.isConnected) return; let k = (n - 1 - pos) % (m + 1); if (!smart || !k) k = 1 + Math.floor(Math.random() * Math.min(m, Math.max(1, n - 1 - pos))); move(k) }, 900) }
                 }
-                moves.append(btn('New game', reset))
+                moves.append(btn('New game', () => mode == 'pc' ? ask1() : reset(true)))
             }
-            box.append(opts, say, board, moves); reset(); return box
+            box.className = o.skin || ''; box.append(opts, say, board, moves); reset(false); return box
         }
         function record() {
             const data = store.get('ds13') || [], t = el('table', '<tr><th>Game<th>Winner<th>Last number before 13<th>What did you notice?</tr>'), wrap = el('div', '', 'scroll'); let count = 0;
@@ -339,8 +462,10 @@
         const ask = (q) => { const l = el('label', q, ''); l.style.display = 'block'; const a = el('textarea'); a.rows = 2; a.placeholder = 'Write your idea here'; l.append(a); return l };
         const panel = (html, y) => el('div', html, 'panel' + (y ? ' y' : ''));
         const pages = {
-            how(v) {
-                v.append(el('h1', 'Don’t Say 13'), el('p', 'Can you travel along a number path without ever landing on 13?'), el('h2', 'How to play'),
+            home(v) { v.append(el('h1', 'Don’t Say 13'), el('p', 'Can you travel along a number path without ever landing on 13?'), el('div', [['learn', 'Learn', 'The rules and the plan'], ['missions', 'Missions', 'Play, then spot the pattern'], ['challenge', 'Challenge', 'See and solve'], ['try', 'Try it', 'Play 13 or make your own']].map(c => `<a class="card" href="#${c[0]}">${ic(c[0])}<b>${c[1]}</b>${c[2]}</a>`).join(''), 'cards')) },
+            missions(v) { v.append(el('h2', 'Missions'), el('div', `<a class="card" href="#m1">${ic('missions')}<b>Mission 1</b>Play three games and record them</a><a class="card" href="#m2">${ic('star')}<b>Mission 2</b>Spot the pattern</a>`, 'cards')) },
+            learn(v) {
+                v.append(el('h2', 'Learn to play'),
                     panel('<h2>The rules</h2><ol><li>Player 1 moves the counter forward by 1 or 2 spaces.</li><li>Player 2 does the same.</li><li>Keep taking turns. You may never move backwards or stay still.</li><li>If you are forced to land on 13, you lose.</li></ol>', 1), el('h3', 'A sample start'));
                 const steps = [[0, 'The counter starts on 0.'], [2, 'Player 1 moves two spaces to 2.'], [2, 'Player 2 can now move to 3 or 4.'], [4, 'Player 2 moves two spaces to 4.']], box = el('div'); let s = 0;
                 const show = () => { box.innerHTML = ''; box.append(el('p', '<b>' + steps[s][1] + '</b>'), path(13, steps[s][0], { can: s == 2 ? [3, 4] : [] }), btn(s == 3 ? 'Watch again' : 'Next step', () => { s = (s + 1) % 4; show() }, 'on')) }; show();
@@ -356,44 +481,52 @@
                 const q = [['The counter is on 12. Tap the number the next player must say.', 13, [12]], ['Count back 3 spaces from 12. Tap where you land.', 9, [12]], ['Count back 3 from 9. Tap the number.', 6, [12, 9]], ['Count back 3 once more. Tap the number.', 3, [12, 9, 6]]], area = el('div'); let s = 0;
                 const show = (note = '') => {
                     area.innerHTML = '';
-                    area.append(el('p', [0, 1, 2, 3].map(i => '<span class="btn' + (i < s ? ' on' : '') + '">' + (i < s ? '★' : i > s ? '🔒' : '') + ' Step ' + (i + 1) + '</span>').join('')));
+                    area.append(el('p', [0, 1, 2, 3].map(i => '<span class="btn' + (i < s ? ' on' : '') + '">' + (i < s ? ic('star') : i > s ? ic('lock') : '') + ' Step ' + (i + 1) + '</span>').join('')));
                     if (s < 4) { area.append(el('h3', q[s][0]), path(13, null, { stars: q[s][2], pick: i => { if (i == q[s][1]) { s++; show('Correct!') } else show('Not yet. Count the spaces again.') } }), el('p', note)); return }
                     area.append(panel('<h2>You found it!</h2><p>The helpful numbers are 3, 6, 9 and 12. Each is 3 spaces from the next. This is a repeating pattern.</p>', 1), path(13, null, { stars: [3, 6, 9, 12] }), el('h3', 'Test the clue'), el('p', 'Play two more games. Try to finish your turn on a starred number.'), game({ stars: [3, 6, 9, 12] }), ask('Game 4: what happened?'), ask('Game 5: what happened?'))
                 };
                 show(); v.append(area)
             },
-            solve(v) {
-                v.append(el('h2', 'See and solve'));
+            challenge(v) {
+                v.append(el('h2', 'Challenge: see and solve'));
                 const quiz = (title, text, n, right, pos) => { const out = el('p'), found = new Set(); v.append(el('h3', title), el('p', text), path(13, pos, { pick: (i, c) => { if (right.includes(i)) { c.classList.add('ok'); found.add(i) } out.textContent = !right.includes(i) ? 'Try again.' : found.size == right.length ? 'Well done!' : 'Yes! There is one more.' } }), out) };
                 quiz('1. Which moves are possible?', 'The counter is on 7. Tap every number where it can land next.', 13, [8, 9], 7);
                 quiz('2. Finish the turn', 'The counter is on 9. Player 1 moves 1 space. Tap every number where Player 2 can land.', 13, [11, 12], 9);
                 quiz('3. Follow the moves', 'Start on 0. Move 2, then 1, then 2, then 1. Tap where you are now.', 13, [6], 0);
                 v.append(el('h3', '4. Build the helpful pattern'));
-                const p = el('p', '12 → '), out = el('b'), boxes = [9, 6, 3].map((a, i) => { const x = el('input'); x.size = 3; x.inputMode = 'numeric'; x.setAttribute('aria-label', 'Missing number ' + (i + 1)); p.append(x, i < 2 ? ' → ' : ' '); return x });
+                const p = el('p', '12 ' + ic('arrow')), out = el('b'), boxes = [9, 6, 3].map((a, i) => { const x = el('input'); x.size = 3; x.inputMode = 'numeric'; x.setAttribute('aria-label', 'Missing number ' + (i + 1)); p.append(x); if (i < 2) p.insertAdjacentHTML('beforeend', ' ' + ic('arrow')); return x });
                 v.append(p, btn('Check', () => out.textContent = boxes.every((x, i) => +x.value == [9, 6, 3][i]) ? 'Correct: 12, 9, 6, 3' : 'Count back 3 each time and try again.'), out)
             },
             try(v) {
                 const q = new URLSearchParams(location.search), clamp = (x, a, b, d) => Math.min(b, Math.max(a, parseInt(x) || d));
-                let title = (q.get('name') || '').slice(0, 40), n = clamp(q.get('n'), 5, 30, 13), m = clamp(q.get('m'), 1, 4, 2);
-                const area = el('div'), form = el('div', `<label>Game name <input id="gn" maxlength="40"></label><p><label>Number players must not say (5 to 30) <input id="nn" type="number" min="5" max="30"></label><p><label>On each turn, players may move up to <select id="mm"><option>1<option>2<option>3<option>4</select></label>`), link = el('input'), note = el('p');
-                link.readOnly = true; link.style.width = '100%'; link.setAttribute('aria-label', 'Share link');
-                const play = () => {
-                    const h = el('h3'); h.textContent = title || 'Don’t Say ' + n; area.innerHTML = ''; area.append(h, el('p', `Move 1${m > 1 ? ' to ' + m : ''} spaces. Whoever has to land on ${n} loses.`), game({ n, m }));
-                    const u = new URL(location.href); u.search = new URLSearchParams({ n, m, name: title }); u.hash = 'try'; link.value = u.href
-                };
-                v.append(el('h2', 'Try it'), btn('Play Don’t Say 13', () => { title = ''; n = 13; m = 2; fill(); play() }, 'on'), btn('Design your own game', () => { form.scrollIntoView({ block: 'center' }); $('#gn').focus() }), area, el('h3', 'Design your own game'), form,
-                    btn('Make my game', () => { title = $('#gn').value.trim(); n = clamp($('#nn').value, 5, 30, 13); m = +$('#mm').value; fill(); play(); area.scrollIntoView() }, 'on'),
-                    el('h3', 'Share this game'), link, btn('Copy link', () => { link.select(); navigator.clipboard?.writeText(link.value).then(() => note.textContent = 'Link copied.', () => note.textContent = 'Select the link and copy it.') }), note,
-                    panel('<h2>Talk about it</h2><ol><li>What choices can a player make on every turn?</li><li>Which numbers did you try to reach? Why?</li><li>How did your plan change after you lost?</li><li>How did spotting a pattern help?</li><li>Could a computer follow your plan? What instructions would you give it?</li></ol>'));
-                function fill() { form.querySelector('#gn').value = title; form.querySelector('#nn').value = n; form.querySelector('#mm').value = m }
-                fill(); play()
+                let title = (q.get('name') || '').slice(0, 40), n = clamp(q.get('n'), 5, 30, 13), m = clamp(q.get('m'), 1, 4, 2), custom = q.has('n');
+                const bar = el('div'), area = el('div');
+                function classic() { area.innerHTML = ''; area.append(el('h3', 'Stepping stones to 13'), el('p', 'Hop 1 or 2 stones. Do not land on the pink one.'), game({ skin: 'stones' })) }
+                function maker() {
+                    area.innerHTML = '';
+                    const form = el('div', `<label>Game name<br><input id="gn" maxlength="40" placeholder="My game"></label><label>Do not say: <b id="nv"></b><input id="nn" type="range" min="5" max="30"></label><label>Move up to: <b id="mv"></b><input id="mm" type="range" min="1" max="4"></label>`, 'build'), stage = el('div'), link = el('input'), note = el('p'), f = id => form.querySelector(id);
+                    link.readOnly = true; link.style.width = '100%'; link.setAttribute('aria-label', 'Share link');
+                    const label = () => { f('#nv').textContent = f('#nn').value; f('#mv').textContent = f('#mm').value };
+                    const fill = () => { f('#gn').value = title; f('#nn').value = n; f('#mm').value = m; label() };
+                    const play = () => {
+                        const h = el('h3'); h.textContent = title || 'Don’t Say ' + n; stage.innerHTML = ''; stage.append(h, game({ n, m, skin: 'arena' }));
+                        const u = new URL(location.href); u.search = new URLSearchParams({ n, m, name: title }); u.hash = 'try'; link.value = u.href
+                    };
+                    form.oninput = label;
+                    const presets = el('p', 'Quick start: ');[[10, 2], [16, 2], [21, 3]].forEach(([a, b]) => presets.append(btn(`Say no to ${a}, move up to ${b}`, () => { title = ''; n = a; m = b; fill(); play() })));
+                    area.append(el('h3', 'Design your own game'), presets, form, btn('Make my game', () => { title = f('#gn').value.trim(); n = +f('#nn').value; m = +f('#mm').value; play(); stage.scrollIntoView() }, 'on'), stage, el('h3', 'Share your game'), link, btn('Copy link', () => { link.select(); navigator.clipboard?.writeText(link.value).then(() => note.textContent = 'Link copied.', () => note.textContent = 'Select the link and copy it.') }), note);
+                    fill(); play()
+                }
+                function draw() { bar.innerHTML = ''; bar.append(btn('Play Don’t Say 13', () => { custom = false; draw() }, custom ? '' : 'on'), btn('Design your own game', () => { custom = true; draw() }, custom ? 'on' : '')); custom ? maker() : classic() }
+                v.append(el('h2', 'Try it'), bar, area, panel('<h2>Talk about it</h2><ol><li>What choices can a player make on every turn?</li><li>Which numbers did you try to reach? Why?</li><li>How did your plan change after you lost?</li><li>How did spotting a pattern help?</li><li>Could a computer follow your plan? What instructions would you give it?</li></ol>'));
+                draw()
             },
             get(v) { v.append(el('h2', 'Downloads'), panel('<h3>Chapter</h3><a class="btn" href="chapter.pdf" download>Chapter PDF</a><h3>Templates</h3><a class="btn" href="game-board.pdf" download>Game boards PDF</a><a class="btn" href="game-record.pdf" download>Game record table PDF</a>')) }
         };
-        const tabs = [['how', 'How to play'], ['m1', 'Mission 1'], ['m2', 'Mission 2'], ['solve', 'See and solve'], ['try', 'Try it'], ['get', 'Downloads']];
+        const tabs = [['learn', 'Learn'], ['missions', 'Missions'], ['challenge', 'Challenge'], ['try', 'Try it'], ['get', 'Downloads']];
         function show() {
-            const h = location.hash.slice(1), id = pages[h] ? h : (location.search ? 'try' : 'how'), v = $('#main'); v.innerHTML = ''; pages[id](v);
-            $('#nav').innerHTML = tabs.map(t => `<a class="btn ${t[0] == id ? 'on' : ''}" href="#${t[0]}">${t[1]}</a>`).join(''); scrollTo(0, 0)
+            document.querySelectorAll('dialog').forEach(d => d.remove()); const h = location.hash.slice(1), id = pages[h] ? h : (location.search ? 'try' : 'home'), v = $('#main'), top = id == 'm1' || id == 'm2' ? 'missions' : id; v.innerHTML = ''; pages[id](v);
+            $('#nav').innerHTML = tabs.map(t => `<a class="btn ${t[0] == top ? 'on' : ''}" href="#${t[0]}">${ic(t[0])}${t[1]}</a>`).join(''); scrollTo(0, 0)
         }
         addEventListener('hashchange', show); show();
     </script>
